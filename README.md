@@ -1,74 +1,102 @@
-# Cuidador de Plantas
+# Cuidador de Plantas — Sistema de Monitoramento com Arduino
 
-## 1. Nome completo dos integrantes da equipe
+## Integrantes
 
-- Buno Nickolas
+- Nickolas de Carlos Lamin
+- Bruno Ricardo Leite
 
-## 2. Objetivo do projeto
+## Objetivo
 
-Criar um sistema com Arduino Uno para acompanhar a temperatura, a umidade do ar, a luz e a distancia de objetos perto da planta.
+Desenvolver um sistema embarcado com Arduino Uno para monitorar a umidade do solo, a luminosidade do ambiente e a distância de objetos próximos à planta.
 
-O sistema mostra alertas em um display e usa um buzzer quando um objeto esta muito perto.
+O sistema sinaliza as condições por meio de um LED RGB e de um buzzer.
 
-## 3. Elementos utilizados
-
-### Microcontrolador
+## Componentes
 
 - 1 Arduino Uno
+- 1 sensor de umidade do solo
+- 1 sensor de luminosidade LDR
+- 1 sensor ultrassônico HC-SR04
+- 1 LED RGB (cátodo comum)
+- 1 buzzer/piezo
+- Resistores para o LED RGB e para o divisor de tensão do LDR (10 kΩ e 300 Ω)
+- Protoboard e jumpers
+- Cabo USB
 
-### Sensores
+## Funcionamento
 
-- 1 sensor DHT11 para temperatura e umidade do ar
-- 1 sensor LDR para medir a luz
-- 1 sensor ultrassonico HC-SR04 para medir a distancia
+O Arduino faz leituras a cada 500 ms e escreve os valores no Monitor Serial (9600 baud). A sinalização segue esta ordem de prioridade:
 
-### Atuadores e outros componentes
+| Prioridade | Condição | LED RGB | Buzzer |
+|---|---|---|---|
+| 1 | Objeto a menos de 20 cm | Vermelho | Toca 1500 Hz |
+| 2 | Solo seco (leitura do solo > 650) | Amarelo (vermelho + verde) | Toca 1000 Hz |
+| 3 | Pouca luz (leitura do LDR < 350) | Azul | Desligado |
+| 4 | Nenhuma das anteriores | Verde | Desligado |
 
-- 1 display de 7 segmentos
-- 1 circuito integrado CD4511
-- 1 buzzer ou piezoeletrico
-- 1 protoboard
-- Resistores de 10 k e 300 ohms
-- Jumpers
+Os limites (`LIMITE_OBJETO_PERTO_CM`, `LIMITE_SOLO_SECO` e `LIMITE_POUCA_LUZ`) estão no início do código e devem ser calibrados de acordo com os sensores e a montagem.
 
-## 4. Custo estimado do projeto
+## Ligações
 
-| Componente | Quantidade | Valor estimado |
-|---|---:|---:|
-| Arduino Uno | 1 | R$ 45,00 |
-| Sensor DHT11 | 1 | R$ 10,00 |
-| Sensor LDR | 1 | R$ 1,00 |
-| Sensor ultrassonico HC-SR04 | 1 | R$ 12,00 |
-| Display de 7 segmentos | 1 | R$ 2,00 |
-| Circuito integrado CD4511 | 1 | R$ 8,00 |
-| Buzzer ou piezoeletrico | 1 | R$ 3,00 |
-| Protoboard | 1 | R$ 20,00 |
-| Resistores | 1 conjunto | R$ 2,00 |
-| Jumpers | 1 conjunto | R$ 10,00 |
-| **Total estimado** |  | **R$ 113,00** |
+| Componente | Pino Arduino |
+|---|---|
+| Sensor de solo — SIG/AO | A0 |
+| LDR — ponto central do divisor | A1 |
+| HC-SR04 — TRIG | D13 |
+| HC-SR04 — ECHO | D12 |
+| Buzzer — positivo | D10 |
+| LED RGB — vermelho | D7 |
+| LED RGB — verde | D6 |
+| LED RGB — azul | D5 |
+| GND dos componentes | GND comum |
 
-Os valores sao aproximados e podem mudar de acordo com a loja e a marca dos componentes.
+O LED RGB deve usar resistores limitadores de corrente. O esquema de montagem, feito no Tinkercad, está abaixo e na pasta `docs/`.
 
-## 5. Esquema de montagem para ligacao dos componentes
+### Esquema de montagem
 
+![Esquema de montagem no Tinkercad](docs/esquema.png)
 
+## Custo estimado
 
-## 6. Fotos ou GIFs do sistema montado
+| Item | Valor estimado |
+|---|---:|
+| Arduino Uno | R$ 45,00 |
+| Sensor de umidade do solo | R$ 8,00 |
+| LDR e resistor | R$ 1,00 |
+| HC-SR04 | R$ 12,00 |
+| LED RGB | R$ 2,00 |
+| Buzzer/piezo | R$ 3,00 |
+| Protoboard | R$ 20,00 |
+| Resistores | R$ 2,00 |
+| Jumpers | R$ 10,00 |
+| **Total** | **R$ 103,00** |
 
-Adicionar fotos ou GIFs depois da montagem do projeto.
+Os valores são aproximados e podem mudar de acordo com a loja e a marca dos componentes.
 
-### Foto da montagem
+## Como abrir e rodar
 
-<!-- Adicionar foto aqui -->
+1. Abra o arquivo `src/monitoramento_planta.ino` na Arduino IDE.
+2. Selecione a placa **Arduino Uno** e a porta USB correta.
+3. Envie o código para a placa.
+4. Abra o Monitor Serial em 9600 baud para ver as leituras.
 
-### Teste do display
+## Arquivos
 
-<!-- Adicionar foto ou GIF aqui -->
+- `src/monitoramento_planta.ino`: código do Arduino.
+- `docs/esquema.png`: esquema de montagem feito no Tinkercad.
+- `imagens/`: fotos ou GIFs da montagem e dos testes.
 
-### Teste dos sensores
+## Fotos e GIFs
 
-<!-- Adicionar foto ou GIF aqui -->
+Simulação do sistema no Tinkercad:
 
-### Sistema funcionando
+![Simulação no Tinkercad](imagens/simulacao.gif)
 
-<!-- Adicionar foto ou GIF aqui -->
+Adicionar depois da montagem física:
+
+- Foto da montagem
+- Sistema funcionando
+
+## Testes
+
+Registrar aqui os testes feitos, as leituras observadas e os limites escolhidos para classificar o solo seco, a baixa luminosidade e a proximidade de objetos.
